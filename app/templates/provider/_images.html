@@ -1,0 +1,32 @@
+<div class="gj-card p-3 mt-4">
+    <h2 class="h6 mb-3">Photographs</h2>
+
+    {% if image_error %}
+        <div class="alert alert-danger py-2" role="alert">{{ image_error }}</div>
+    {% endif %}
+
+    {% if images %}
+        <div class="row g-3 mb-3">
+            {% for image in images %}
+                <div class="col-6 col-md-4">
+                    <img src="/uploads/{{ image.file_path }}" alt="Photo of {{ listing.name if listing.name else listing.title }}"
+                         class="img-fluid rounded border" style="height: 140px; width: 100%; object-fit: cover;">
+                    <form method="post" action="/provider/images/{{ image.id }}/delete" class="mt-2">
+                        <input type="hidden" name="next_url" value="{{ request.url.path }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove photo</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="small text-muted">No photographs yet.</p>
+    {% endif %}
+
+    <form method="post" action="/provider/{{ image_type }}/{{ listing.id }}/images"
+          enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="file" name="file" accept="image/jpeg,image/png,image/webp"
+               class="form-control" style="max-width: 320px;" required>
+        <button type="submit" class="btn btn-outline-primary">Upload photo</button>
+        <span class="small text-muted">JPG, PNG or WEBP. Up to 5 MB. Max 6 photos.</span>
+    </form>
+</div>

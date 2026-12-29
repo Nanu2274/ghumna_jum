@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "public/_macros.html" import rating_text %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h1 class="h4 mb-1">Favourites</h1>
+        <p class="small text-muted">Listings you saved to check later.</p>
+
+        {% if favourites %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for favourite in favourites %}
+                    <div class="col">
+                        <div class="gj-card h-100 p-3 d-flex flex-column">
+                            {% if favourite.card.image %}
+                                <img src="/uploads/{{ favourite.card.image }}" alt="{{ favourite.card.title }}"
+                                     class="rounded border mb-3 w-100" style="height: 160px; object-fit: cover;">
+                            {% endif %}
+                            <h2 class="h6 mb-1">
+                                <a class="text-decoration-none text-dark" href="{{ favourite.card.url }}">{{ favourite.card.title }}</a>
+                            </h2>
+                            <p class="small text-muted mb-1">
+                                {{ favourite.card.category }}{% if favourite.card.location %} &middot; {{ favourite.card.location }}{% endif %}
+                            </p>
+                            <p class="small mb-1">{{ favourite.card.price }}</p>
+                            <p class="small text-muted mb-3">{{ rating_text(favourite.card.rating, favourite.card.review_count) }}</p>
+                            <form method="post" action="/favourites/toggle" class="mt-auto">
+                                <input type="hidden" name="listing_type" value="{{ favourite.listing_type }}">
+                                <input type="hidden" name="listing_id" value="{{ favourite.listing_id }}">
+                                <input type="hidden" name="next_url" value="/my/favourites">
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">Remove from favourites</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No favourites yet</p>
+                <p class="small text-muted mb-2">Use the "Save to favourites" button on any listing page.</p>
+                <a class="btn btn-sm btn-primary" href="/accommodations">Browse accommodation</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

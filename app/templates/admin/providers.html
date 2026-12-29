@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "admin/_nav.html" %}
+
+        <h1 class="h4 mb-1">Provider approvals</h1>
+        <p class="small text-muted">Approve or reject business profiles. Only approved providers can add listings.</p>
+
+        {% if done %}
+            <div class="alert alert-success py-2">The provider decision was saved.</div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}" href="/admin/providers">
+                All ({{ counts.all }})
+            </a>
+            {% for value in ['pending', 'approved', 'rejected'] %}
+                <a class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-outline-secondary' }}"
+                   href="/admin/providers?status={{ value }}">
+                    {{ value|capitalize }} ({{ counts[value] }})
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if providers %}
+            {% for provider in providers %}
+                <div class="gj-card p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                        <div>
+                            <h2 class="h6 mb-1">{{ provider.business_name }}</h2>
+                            <p class="small text-muted mb-0">
+                                {{ provider.category.name }} &middot; {{ provider.district.name }}, {{ provider.province.name }}
+                            </p>
+                        </div>
+                        <span class="badge {{ 'text-bg-success' if provider.approval_status == 'approved' else ('text-bg-danger' if provider.approval_status == 'rejected' else 'text-bg-warning') }}">
+                            {{ provider.approval_status }}
+                        </span>
+                    </div>
+
+                    <dl class="row small mb-2">
+                        <dt class="col-sm-3">Owner account</dt>
+                        <dd class="col-sm-9">{{ provider.user.full_name }} ({{ provider.user.email }})</dd>
+                        <dt class="col-sm-3">Contact</dt>
+                        <dd class="col-sm-9">{{ provider.contact_email }} &middot; {{ provider.contact_phone }}</dd>
+                        {% if provider.address %}
+                            <dt class="col-sm-3">Address</dt>
+                            <dd class="col-sm-9">{{ provider.address }}</dd>
+                        {% endif %}
+                        {% if provider.description %}
+                            <dt class="col-sm-3">About</dt>
+                            <dd class="col-sm-9">{{ provider.description }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-3">Registered</dt>
+                        <dd class="col-sm-9">{{ provider.created_at.strftime("%d %b %Y, %H:%M") }}</dd>
+                    </dl>
+
+                    {% if provider.approvals %}
+                        <div class="small text-muted mb-2 border-top pt-2">
+                            Last decision: {{ provider.approvals[0].action }} by {{ provider.approvals[0].admin.full_name }}
+                            on {{ provider.approvals[0].created_at.strftime("%d %b %Y") }}
+                            {% if provider.approvals[0].remarks %} &mdash; &ldquo;{{ provider.approvals[0].remarks }}&rdquo;{% endif %}
+                        </div>
+                    {% endif %}
+
+                    {% if provider.approval_status == 'pending' %}
+                        <form method="post" action="/admin/providers/{{ provider.id }}/decision" class="border-top pt-3">
+                            <input type="hidden" name="next_url" value="/admin/providers{{ '?status=' ~ status_filter if status_filter else '' }}">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-8">
+                                    <label class="form-label small" for="remarks_{{ provider.id }}">Remarks (optional)</label>
+                                    <input type="text" class="form-control" id="remarks_{{ provider.id }}" name="remarks"
+                                           maxlength="500" placeholder="Example: Please add a working phone number.">
+                                </div>
+                                <div class="col-md-4 d-flex gap-2">
+                                    <button type="submit" name="action" value="approve" class="btn btn-sm btn-primary">Approve</button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                                </div>
+                            </div>
+                        </form>
+                    {% elif provider.approval_status == 'approved' %}
+                        <form method="post" action="/admin/providers/{{ provider.id }}/decision" class="border-top pt-3">
+                            <input type="hidden" name="next_url" value="/admin/providers{{ '?status=' ~ status_filter if status_filter else '' }}">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-8">
+                                    <label class="form-label small" for="remarks_{{ provider.id }}">Remarks (optional)</label>
+                                    <input type="text" class="form-control" id="remarks_{{ provider.id }}" name="remarks" maxlength="500">
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger">Revoke approval</button>
+                                </div>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No providers here</p>
+                <p class="small text-muted mb-0">No provider profiles match this filter.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

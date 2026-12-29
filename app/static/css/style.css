@@ -1,0 +1,87 @@
+/* ghumna_jum custom styles. Colours are inspired by hills, tea gardens and earth. */
+:root {
+    --gj-green: #1f6f54;
+    --gj-green-dark: #175243;
+    --gj-earth: #f6f3ec;
+    --gj-ink: #1f2a26;
+}
+
+body {
+    background-color: var(--gj-earth);
+    color: var(--gj-ink);
+}
+
+.navbar-brand {
+    color: var(--gj-green-dark) !important;
+    letter-spacing: 0.3px;
+}
+
+.btn-primary {
+    background-color: var(--gj-green);
+    border-color: var(--gj-green);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--gj-green-dark);
+    border-color: var(--gj-green-dark);
+}
+
+.btn-outline-primary {
+    color: var(--gj-green);
+    border-color: var(--gj-green);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--gj-green);
+    border-color: var(--gj-green);
+}
+
+.auth-card {
+    max-width: 460px;
+}
+
+.gj-card {
+    background-color: #ffffff;
+    border: 1px solid #e2ddd2;
+    border-radius: 0.5rem;
+}
+
+.navbar .nav-link {
+    color: var(--gj-ink);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus,
+.navbar .nav-link.active {
+    color: var(--gj-green-dark);
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+}
+
+a {
+    color: var(--gj-green-dark);
+}
+
+a:hover {
+    color: var(--gj-green);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--gj-green);
+    box-shadow: 0 0 0 0.2rem rgba(31, 111, 84, 0.2);
+}
+
+footer {
+    color: #5d6b64;
+}
+
+.demo-accounts {
+    background-color: var(--gj-earth);
+    border: 1px dashed #cfc8b8;
+    border-radius: 0.5rem;
+}

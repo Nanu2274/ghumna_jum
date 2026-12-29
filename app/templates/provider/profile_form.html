@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "provider/_nav.html" %}
+
+        <h1 class="h4 mb-3">{{ "Business profile" if provider else "Create your business profile" }}</h1>
+
+        {% if provider and provider.approval_status == 'pending' %}
+            <div class="alert alert-warning">
+                Your profile is waiting for administrator approval. You can still update this form.
+            </div>
+        {% elif provider and provider.approval_status == 'rejected' %}
+            <div class="alert alert-danger">
+                Your profile was rejected. Update the details and save to send it for approval again.
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="gj-card p-4">
+            <form method="post" action="/provider/profile" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="business_name" class="form-label">Business name</label>
+                        <input type="text" class="form-control" id="business_name" name="business_name"
+                               value="{{ form.business_name }}" required maxlength="150">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="category_id" class="form-label">Main business category</label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            <option value="">Select category</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if form.category_id == category.id|string %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="description" class="form-label">About the business (optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  maxlength="3000">{{ form.description }}</textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="contact_email" class="form-label">Contact email</label>
+                        <input type="email" class="form-control" id="contact_email" name="contact_email"
+                               value="{{ form.contact_email }}" required maxlength="255">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="contact_phone" class="form-label">Contact phone</label>
+                        <input type="text" class="form-control" id="contact_phone" name="contact_phone"
+                               value="{{ form.contact_phone }}" required maxlength="30">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="province_id" class="form-label">Province</label>
+                        <select class="form-select" id="province_id" name="province_id" required>
+                            <option value="">Select province</option>
+                            {% for province in provinces %}
+                                <option value="{{ province.id }}" {% if form.province_id == province.id|string %}selected{% endif %}>
+                                    {{ province.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="district_id" class="form-label">District</label>
+                        <select class="form-select" id="district_id" name="district_id" required>
+                            <option value="">Select district</option>
+                            {% for district in districts %}
+                                <option value="{{ district.id }}" data-province-id="{{ district.province_id }}"
+                                        {% if form.district_id == district.id|string %}selected{% endif %}>
+                                    {{ district.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="municipality_id" class="form-label">Municipality (optional)</label>
+                        <select class="form-select" id="municipality_id" name="municipality_id">
+                            <option value="">Select municipality</option>
+                            {% for municipality in municipalities %}
+                                <option value="{{ municipality.id }}" data-district-id="{{ municipality.district_id }}"
+                                        {% if form.municipality_id == municipality.id|string %}selected{% endif %}>
+                                    {{ municipality.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="address" class="form-label">Address (optional)</label>
+                        <input type="text" class="form-control" id="address" name="address"
+                               value="{{ form.address }}" maxlength="255">
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">{{ "Save profile" if provider else "Create profile" }}</button>
+                    <a class="btn btn-outline-secondary" href="/provider/">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/provider.js') }}"></script>
+{% endblock %}

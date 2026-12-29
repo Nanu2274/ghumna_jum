@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "tourist/_macros.html" import enquiry_listing %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "provider/_nav.html" %}
+
+        <h1 class="h4 mb-1">Customer enquiries</h1>
+        <p class="small text-muted">Enquiries sent to your listings. Reply and set the status.</p>
+
+        {% if replied %}
+            <div class="alert alert-success py-2">Your reply was saved.</div>
+        {% endif %}
+        {% if reply_error %}
+            <div class="alert alert-danger py-2" role="alert">{{ reply_error }}</div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}" href="/provider/enquiries">
+                All ({{ counts.all }})
+            </a>
+            {% for value in ['pending', 'responded', 'accepted', 'rejected', 'closed'] %}
+                <a class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-outline-secondary' }}"
+                   href="/provider/enquiries?status={{ value }}">
+                    {{ value|capitalize }} ({{ counts[value] }})
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if enquiries %}
+            {% for enquiry in enquiries %}
+                <div class="gj-card p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                        <div>
+                            <div class="fw-semibold">{{ enquiry_listing(enquiry) }}</div>
+                            <div class="small text-muted">
+                                From {{ enquiry.tourist.full_name }} ({{ enquiry.tourist.email }})
+                                &middot; {{ enquiry.created_at.strftime("%d %b %Y, %H:%M") }}
+                            </div>
+                        </div>
+                        <span class="badge {{ 'text-bg-success' if enquiry.status in ('responded', 'accepted') else ('text-bg-danger' if enquiry.status == 'rejected' else ('text-bg-secondary' if enquiry.status == 'closed' else 'text-bg-warning')) }}">
+                            {{ enquiry.status }}
+                        </span>
+                    </div>
+
+                    <dl class="row small mb-3">
+                        {% if enquiry.preferred_date %}
+                            <dt class="col-sm-3">Preferred date</dt>
+                            <dd class="col-sm-9">{{ enquiry.preferred_date.strftime("%d %b %Y") }}</dd>
+                        {% endif %}
+                        {% if enquiry.number_of_people %}
+                            <dt class="col-sm-3">Number of people</dt>
+                            <dd class="col-sm-9">{{ enquiry.number_of_people }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-3">Message</dt>
+                        <dd class="col-sm-9">{{ enquiry.message }}</dd>
+                    </dl>
+
+                    <form method="post" action="/provider/enquiries/{{ enquiry.id }}/reply" class="border-top pt-3">
+                        <div class="row g-2">
+                            <div class="col-md-8">
+                                <label class="form-label small" for="response_{{ enquiry.id }}">Your reply</label>
+                                <textarea class="form-control" id="response_{{ enquiry.id }}" name="response"
+                                          rows="2" maxlength="1000" required>{{ enquiry.provider_response or "" }}</textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small" for="status_{{ enquiry.id }}">Status</label>
+                                <select class="form-select" id="status_{{ enquiry.id }}" name="status">
+                                    {% for value in reply_statuses %}
+                                        <option value="{{ value }}" {% if enquiry.status == value or (enquiry.status == 'pending' and value == 'responded') %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">
+                            {{ "Update reply" if enquiry.provider_response else "Send reply" }}
+                        </button>
+                        {% if enquiry.responded_at %}
+                            <span class="small text-muted ms-2">Last reply: {{ enquiry.responded_at.strftime("%d %b %Y, %H:%M") }}</span>
+                        {% endif %}
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No enquiries here</p>
+                <p class="small text-muted mb-0">
+                    {% if status_filter %}No enquiries with status "{{ status_filter }}".{% else %}When a tourist sends an enquiry, it appears here.{% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

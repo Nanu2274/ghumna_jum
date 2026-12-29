@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page_title | default("ghumna_jum") }} | ghumna_jum{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', path='/images/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+    <div class="container">
+        <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="/">
+            <img src="{{ url_for('static', path='/images/favicon.svg') }}" alt="" width="28" height="28">
+            ghumna_jum
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            {% set current_path = request.url.path %}
+            <ul class="navbar-nav me-auto">
+                {% macro nav_item(href, label, path, prefix=None) -%}
+                    {% set active = path == href or (prefix and path.startswith(prefix)) %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if active else '' }}" href="{{ href }}"
+                           {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+                    </li>
+                {%- endmacro %}
+                {{ nav_item('/', 'Home', current_path) }}
+                {{ nav_item('/accommodations', 'Accommodation', current_path, '/accommodations') }}
+                {{ nav_item('/homestays', 'Homestays', current_path, '/homestays') }}
+                {{ nav_item('/transport', 'Transport', current_path, '/transport') }}
+                {{ nav_item('/tourism-services', 'Tourism services', current_path, '/tourism-services') }}
+                {% if current_user and current_user.role == 'tourist' %}
+                    {{ nav_item('/my/favourites', 'Favourites', current_path) }}
+                    {{ nav_item('/my/enquiries', 'My enquiries', current_path) }}
+                {% endif %}
+                {% if current_user and current_user.role == 'provider' %}
+                    {{ nav_item('/provider/', 'Provider dashboard', current_path, '/provider/') }}
+                {% endif %}
+                {% if current_user and current_user.role == 'admin' %}
+                    {{ nav_item('/admin/', 'Admin', current_path, '/admin/') }}
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-2 flex-wrap py-2 py-lg-0">
+                {% if current_user %}
+                    <span class="small text-muted">
+                        {{ current_user.full_name }}
+                        <span class="badge text-bg-light border">{{ current_user.role }}</span>
+                    </span>
+                    <form method="post" action="/logout" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-sm btn-outline-primary" href="/login">Login</a>
+                    <a class="btn btn-sm btn-primary" href="/register">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-grow-1">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="border-top bg-white py-3 mt-4">
+    <div class="container small text-muted d-flex flex-wrap justify-content-between gap-2">
+        <span>&copy; 2026 ghumna_jum &middot; Academic project</span>
+        <span>Pilot region: Koshi Province, Nepal</span>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', path='/vendor/bootstrap.bundle.min.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

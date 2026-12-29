@@ -1,0 +1,12 @@
+{% macro enquiry_listing(enquiry) -%}
+{%- if enquiry.accommodation_id -%}
+<a href="/accommodations/{{ enquiry.accommodation_id }}">{{ enquiry.accommodation.name }}</a>
+<span class="text-muted small">(Accommodation)</span>
+{%- elif enquiry.transport_service_id -%}
+<a href="/transport/{{ enquiry.transport_service_id }}">{{ enquiry.transport_service.title }}</a>
+<span class="text-muted small">(Transport)</span>
+{%- else -%}
+<a href="/tourism-services/{{ enquiry.tourism_service_id }}">{{ enquiry.tourism_service.name }}</a>
+<span class="text-muted small">(Tourism service)</span>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "public/_macros.html" import photo_gallery, contact_block, reviews_block, favourite_button, enquiry_card, review_form %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <p class="small mb-2"><a href="/tourism-services">&larr; Back to tourism services</a></p>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h1 class="h4 mb-1">{{ item.name }}</h1>
+                <p class="small text-muted mb-0">
+                    {{ item.category.name }}
+                    {% if item.service_area %} &middot; {{ item.service_area }}{% endif %}
+                    &middot; {{ item.provider.district.name }} district
+                </p>
+            </div>
+            <div class="text-end">
+                <div class="fw-semibold">{{ price_text }}</div>
+                <div class="small text-muted">
+                    {% if rating %}★ {{ "%.1f"|format(rating) }} ({{ review_count }} review{{ "s" if review_count != 1 else "" }})
+                    {% else %}No reviews yet{% endif %}
+                </div>
+            </div>
+        </div>
+
+        {{ photo_gallery(images, item.name) }}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                {% if item.description %}
+                    <h2 class="h5">About this service</h2>
+                    <p>{{ item.description }}</p>
+                {% endif %}
+
+                <h2 class="h5 mt-4">Service details</h2>
+                <div class="gj-card p-3">
+                    <dl class="row small mb-0">
+                        <dt class="col-sm-4">Service type</dt>
+                        <dd class="col-sm-8">{{ item.category.name }}</dd>
+                        {% if item.service_area %}
+                            <dt class="col-sm-4">Service area</dt>
+                            <dd class="col-sm-8">{{ item.service_area }}</dd>
+                        {% endif %}
+                        <dt class="col-sm-4">Provider district</dt>
+                        <dd class="col-sm-8">{{ item.provider.district.name }}</dd>
+                        {% if item.price_unit %}
+                            <dt class="col-sm-4">Price unit</dt>
+                            <dd class="col-sm-8">{{ item.price_unit }}</dd>
+                        {% endif %}
+                        {% if item.availability_note %}
+                            <dt class="col-sm-4">Availability note</dt>
+                            <dd class="col-sm-8">{{ item.availability_note }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                {{ contact_block(item.provider) }}
+                {{ favourite_button(listing_type, item.id, next_url, current_user, is_favourite) }}
+                {{ enquiry_card(listing_type, item.id, next_url, current_user, enquiry_sent, enquiry_error) }}
+                <div class="gj-card p-3 mt-3 small text-muted">
+                    Prices are indicative in Nepali Rupees (NPR) and set by the provider.
+                    Confirm details directly with the provider.
+                </div>
+            </div>
+        </div>
+
+        {{ reviews_block(reviews, rating, review_count) }}
+        {{ review_form(listing_type, item.id, next_url, current_user, user_review, review_saved, review_error) }}
+    </div>
+</section>
+{% endblock %}

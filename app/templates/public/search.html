@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "public/_macros.html" import listing_card %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h1 class="h4 mb-3">Search ghumna_jum</h1>
+        <form method="get" action="/search" class="gj-card p-3 mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                <input type="text" class="form-control flex-grow-1" name="q" value="{{ query }}"
+                       placeholder="Search hotels, homestays, buses, guides, places" maxlength="100"
+                       aria-label="Search">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+
+        {% if query %}
+            <p class="small text-muted">
+                {{ total_found }} result{{ "s" if total_found != 1 else "" }} for &ldquo;{{ query }}&rdquo;
+            </p>
+        {% else %}
+            <p class="small text-muted">Type a place, service or provider name to search across accommodation, transport and tourism services.</p>
+        {% endif %}
+
+        {% if query and total_found == 0 %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No results found</p>
+                <p class="small text-muted mb-0">
+                    Check the spelling, or try a district name such as Ilam, Dharan or Solukhumbu.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if accommodation_cards %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2 gap-2">
+                <h2 class="h5 mb-0">Accommodation and homestays</h2>
+                <a class="small" href="/accommodations?q={{ q_param }}">View all {{ totals.accommodation }} results</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for card in accommodation_cards %}{{ listing_card(card) }}{% endfor %}
+            </div>
+        {% endif %}
+
+        {% if transport_cards %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2 gap-2">
+                <h2 class="h5 mb-0">Local transportation</h2>
+                <a class="small" href="/transport?q={{ q_param }}">View all {{ totals.transport }} results</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for card in transport_cards %}{{ listing_card(card) }}{% endfor %}
+            </div>
+        {% endif %}
+
+        {% if tourism_cards %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2 gap-2">
+                <h2 class="h5 mb-0">Tourism services</h2>
+                <a class="small" href="/tourism-services?q={{ q_param }}">View all {{ totals.tourism }} results</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for card in tourism_cards %}{{ listing_card(card) }}{% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="gj-card auth-card mx-auto p-4">
+            <h1 class="h4 mb-1">Create an account</h1>
+            <p class="small text-muted mb-4">Register as a tourist or as a local service provider.</p>
+
+            {% if error %}
+                <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/register" novalidate>
+                <div class="mb-3">
+                    <label for="full_name" class="form-label">Full name</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name"
+                           value="{{ form.full_name }}" required maxlength="120" autocomplete="name">
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           value="{{ form.email }}" required maxlength="255" autocomplete="email">
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           required minlength="8" autocomplete="new-password"
+                           aria-describedby="passwordHelp">
+                    <div id="passwordHelp" class="form-text">
+                        At least 8 characters. Include a letter and a number.
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="role" class="form-label">I am registering as</label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="tourist" {% if form.role == "tourist" %}selected{% endif %}>
+                            Tourist or customer
+                        </option>
+                        <option value="provider" {% if form.role == "provider" %}selected{% endif %}>
+                            Service provider (business owner)
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Register</button>
+            </form>
+
+            <p class="small text-muted mt-4 mb-0">
+                Already have an account? <a href="/login">Log in</a>.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

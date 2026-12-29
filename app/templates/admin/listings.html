@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "admin/_nav.html" %}
+
+        <h1 class="h4 mb-1">Listing approvals</h1>
+        <p class="small text-muted">Approved listings are visible on public pages. Rejected listings need a short reason for the provider.</p>
+
+        {% if done %}
+            <div class="alert alert-success py-2">The listing decision was saved.</div>
+        {% endif %}
+        {% if error %}
+            <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for value in ['pending', 'approved', 'rejected', 'all'] %}
+                <a class="btn btn-sm {{ 'btn-primary' if (status_filter == value or (value == 'all' and not status_filter)) else 'btn-outline-secondary' }}"
+                   href="/admin/listings?status={{ value }}{% if type_filter != 'all' %}&type={{ type_filter }}{% endif %}">
+                    {{ value|capitalize }} ({{ counts[value] }})
+                </a>
+            {% endfor %}
+        </div>
+
+        <form method="get" action="/admin/listings" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+            <input type="hidden" name="status" value="{{ status_filter or 'all' }}">
+            <div>
+                <label class="form-label small" for="type">Listing type</label>
+                <select class="form-select form-select-sm" id="type" name="type">
+                    <option value="all" {% if type_filter == 'all' %}selected{% endif %}>All types</option>
+                    <option value="accommodation" {% if type_filter == 'accommodation' %}selected{% endif %}>Accommodation</option>
+                    <option value="transport" {% if type_filter == 'transport' %}selected{% endif %}>Transportation</option>
+                    <option value="tourism" {% if type_filter == 'tourism' %}selected{% endif %}>Tourism service</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+        </form>
+
+        {% if listings %}
+            {% for listing in listings %}
+                <div class="gj-card p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                        <div>
+                            <h2 class="h6 mb-1">{{ listing.title }}</h2>
+                            <p class="small text-muted mb-0">
+                                {{ listing.type_label }} &middot; Provider: {{ listing.provider_name }}
+                                &middot; Submitted {{ listing.created_at.strftime("%d %b %Y") }}
+                            </p>
+                        </div>
+                        <span class="badge {{ 'text-bg-success' if listing.status == 'approved' else ('text-bg-danger' if listing.status == 'rejected' else ('text-bg-warning' if listing.status == 'pending' else 'text-bg-secondary')) }}">
+                            {{ listing.status }}
+                        </span>
+                    </div>
+
+                    {% if listing.admin_note %}
+                        <p class="small mb-2">Admin note: {{ listing.admin_note }}</p>
+                    {% endif %}
+
+                    {% if listing.status == 'approved' %}
+                        <p class="small mb-2">
+                            <a href="{{ listing.public_url }}" target="_blank" rel="noopener">View public page</a>
+                        </p>
+                    {% endif %}
+
+                    <form method="post" action="/admin/listings/{{ listing.listing_type }}/{{ listing.id }}/decision" class="border-top pt-3">
+                        <input type="hidden" name="next_url" value="{{ next_url }}">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-7">
+                                <label class="form-label small" for="note_{{ listing.listing_type }}_{{ listing.id }}">
+                                    Note for the provider (required to reject)
+                                </label>
+                                <input type="text" class="form-control" id="note_{{ listing.listing_type }}_{{ listing.id }}"
+                                       name="note" maxlength="500" value="{{ listing.admin_note or '' }}"
+                                       placeholder="Example: Photos are missing. Prices look wrong.">
+                            </div>
+                            <div class="col-md-5 d-flex gap-2">
+                                <button type="submit" name="action" value="approve" class="btn btn-sm btn-primary">Approve</button>
+                                <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No listings here</p>
+                <p class="small text-muted mb-0">No listings match this filter.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "public/_macros.html" import listing_card, pagination %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        <h1 class="h4 mb-1">Local transportation in Koshi Province</h1>
+        <p class="small text-muted">Local buses, tourist buses, taxis, jeeps, rentals and airport pickup. Fares are indicative and set by providers.</p>
+
+        <form method="get" action="/transport" class="gj-card p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="q" class="form-label small">Keyword</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ filters.q }}"
+                           placeholder="Bus, jeep, taxi or provider" maxlength="100">
+                </div>
+                <div class="col-md-2">
+                    <label for="origin_district_id" class="form-label small">Starting district</label>
+                    <select class="form-select" id="origin_district_id" name="origin_district_id">
+                        <option value="">Any</option>
+                        {% for district in districts %}
+                            <option value="{{ district.id }}" {% if filters.origin_district_id == district.id %}selected{% endif %}>{{ district.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="destination_district_id" class="form-label small">Destination district</label>
+                    <select class="form-select" id="destination_district_id" name="destination_district_id">
+                        <option value="">Any</option>
+                        {% for district in districts %}
+                            <option value="{{ district.id }}" {% if filters.destination_district_id == district.id %}selected{% endif %}>{{ district.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="category_id" class="form-label small">Transport type</label>
+                    <select class="form-select" id="category_id" name="category_id">
+                        <option value="">All types</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if filters.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-1">
+                    <label for="min_capacity" class="form-label small">Min seats</label>
+                    <input type="number" class="form-control" id="min_capacity" name="min_capacity" value="{{ filters.min_capacity }}" min="1">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="max_price" class="form-label small">Max fare (NPR)</label>
+                    <input type="number" class="form-control" id="max_price" name="max_price" value="{{ filters.max_price }}" min="0" step="50">
+                </div>
+                <div class="col-md-3">
+                    <label for="provider" class="form-label small">Provider name</label>
+                    <input type="text" class="form-control" id="provider" name="provider" value="{{ filters.provider }}" maxlength="100">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="sort" class="form-label small">Sort by</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+                        <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Lowest price first</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a class="btn btn-outline-secondary" href="/transport">Clear filters</a>
+            </div>
+        </form>
+
+        <p class="small text-muted">{{ result.total }} result{{ "s" if result.total != 1 else "" }} found</p>
+
+        {% if cards %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                {% for card in cards %}{{ listing_card(card) }}{% endfor %}
+            </div>
+            {{ pagination(result, base_query) }}
+        {% else %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No transport service found</p>
+                <p class="small text-muted mb-0">Try another route or remove some filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

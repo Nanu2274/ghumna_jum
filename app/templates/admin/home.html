@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "tourist/_macros.html" import enquiry_listing %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "admin/_nav.html" %}
+
+        <h1 class="h4 mb-1">Admin dashboard</h1>
+        <p class="small text-muted">Platform statistics from the live database.</p>
+
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-3">
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Registered users</div>
+                    <div class="h4 mb-0">{{ stats.total_users }}</div>
+                    <div class="small text-muted">{{ stats.tourists }} tourists, {{ stats.provider_users }} provider accounts</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Service providers</div>
+                    <div class="h4 mb-0">{{ stats.total_providers }}</div>
+                    <div class="small text-muted">{{ stats.pending_providers }} pending approval</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Total listings</div>
+                    <div class="h4 mb-0">{{ stats.total_listings }}</div>
+                    <div class="small text-muted">{{ stats.pending_listings }} pending, {{ stats.approved_listings }} approved</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Enquiries</div>
+                    <div class="h4 mb-0">{{ stats.total_enquiries }}</div>
+                    <div class="small text-muted">{{ stats.pending_enquiries }} pending reply</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Accommodation listings</div>
+                    <div class="h4 mb-0">{{ stats.accommodations }}</div>
+                    <div class="small text-muted">Hotels, resorts, homestays</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Transport listings</div>
+                    <div class="h4 mb-0">{{ stats.transport_services }}</div>
+                    <div class="small text-muted">Buses, taxis, jeeps, rentals</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Tourism service listings</div>
+                    <div class="h4 mb-0">{{ stats.tourism_services }}</div>
+                    <div class="small text-muted">Guides, agencies, restaurants</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Reviews</div>
+                    <div class="h4 mb-0">{{ stats.total_reviews }}</div>
+                    <div class="small text-muted">{{ stats.hidden_reviews }} hidden by moderation</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="gj-card p-3 h-100">
+                    <h2 class="h6 mb-3">Listings by type</h2>
+                    {% for bar in stats.listing_type_bars %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small">
+                                <span>{{ bar.label }}</span><span>{{ bar.count }}</span>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="{{ bar.label }}"
+                                 aria-valuenow="{{ bar.count }}" aria-valuemin="0" aria-valuemax="{{ stats.total_listings }}"
+                                 style="height: 8px;">
+                                <div class="progress-bar" style="width: {{ bar.percent }}%; background-color: var(--gj-green);"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="gj-card p-3 h-100">
+                    <h2 class="h6 mb-3">Accommodation by district (top 5)</h2>
+                    {% for bar in stats.district_bars %}
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small">
+                                <span>{{ bar.label }}</span><span>{{ bar.count }}</span>
+                            </div>
+                            <div class="progress" role="progressbar" aria-label="{{ bar.label }}"
+                                 aria-valuenow="{{ bar.count }}" aria-valuemin="0" aria-valuemax="{{ stats.accommodations }}"
+                                 style="height: 8px;">
+                                <div class="progress-bar" style="width: {{ bar.percent }}%; background-color: var(--gj-green);"></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-0">No accommodation listings yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="gj-card p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h2 class="h6 mb-0">Latest enquiries</h2>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="/admin/providers?status=pending">Review providers ({{ stats.pending_providers }})</a>
+                    <a class="btn btn-sm btn-outline-primary" href="/admin/listings?status=pending">Review listings ({{ stats.pending_listings }})</a>
+                </div>
+            </div>
+            {% if stats.recent_enquiries %}
+                {% for enquiry in stats.recent_enquiries %}
+                    <div class="{{ 'pb-2 mb-2 border-bottom' if not loop.last }}">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <div class="small fw-semibold">{{ enquiry_listing(enquiry) }}</div>
+                            <span class="small text-muted">{{ enquiry.created_at.strftime("%d %b %Y, %H:%M") }}</span>
+                        </div>
+                        <div class="small text-muted">
+                            From {{ enquiry.tourist.full_name }} to {{ enquiry.provider.business_name }}
+                            &middot; status: {{ enquiry.status }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="small text-muted mb-0">No enquiries yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

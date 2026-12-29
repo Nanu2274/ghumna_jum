@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% from "tourist/_macros.html" import enquiry_listing %}
+
+{% block content %}
+<section class="py-4">
+    <div class="container">
+        {% include "provider/_nav.html" %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <h1 class="h4 mb-1">{{ provider.business_name }}</h1>
+                <p class="small text-muted mb-0">
+                    {{ provider.category.name }} &middot; {{ provider.district.name }}, {{ provider.province.name }}
+                </p>
+            </div>
+            <span class="badge {{ 'text-bg-success' if provider.approval_status == 'approved' else ('text-bg-danger' if provider.approval_status == 'rejected' else 'text-bg-warning') }}">
+                Profile: {{ provider.approval_status }}
+            </span>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Total listings</div>
+                    <div class="h4 mb-0">{{ stats.total_listings }}</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Pending listings</div>
+                    <div class="h4 mb-0">{{ stats.pending_listings }}</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Approved listings</div>
+                    <div class="h4 mb-0">{{ stats.approved_listings }}</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Total enquiries</div>
+                    <div class="h4 mb-0">{{ stats.total_enquiries }}</div>
+                    <div class="small text-muted">{{ stats.pending_enquiries }} pending reply</div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="gj-card p-3 h-100">
+                    <div class="small text-muted">Average rating</div>
+                    {% if stats.average_rating is not none %}
+                        <div class="h4 mb-0">★ {{ "%.1f"|format(stats.average_rating) }}</div>
+                        <div class="small text-muted">{{ stats.review_count }} review{{ "s" if stats.review_count != 1 else "" }}</div>
+                    {% else %}
+                        <div class="small text-muted mt-1">No reviews yet</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if provider.approval_status == 'pending' %}
+            <div class="alert alert-warning">
+                Your business profile is waiting for administrator approval.
+                You can add listings after approval.
+            </div>
+        {% elif provider.approval_status == 'rejected' %}
+            <div class="alert alert-danger">
+                Your business profile was rejected. Please update your
+                <a href="/provider/profile">business profile</a> and submit it again.
+            </div>
+        {% endif %}
+
+        {% if provider.approval_status == 'approved' %}
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-sm btn-primary" href="/provider/accommodations/new">Add accommodation</a>
+                <a class="btn btn-sm btn-primary" href="/provider/transport/new">Add transport service</a>
+                <a class="btn btn-sm btn-primary" href="/provider/tourism/new">Add tourism service</a>
+            </div>
+        {% endif %}
+
+        {% if stats.recent_enquiries %}
+            <div class="gj-card p-3 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h6 mb-0">Recent customer enquiries</h2>
+                    <a class="small" href="/provider/enquiries">View all enquiries</a>
+                </div>
+                {% for enquiry in stats.recent_enquiries %}
+                    <div class="small {{ 'pb-2 mb-2 border-bottom' if not loop.last }}">
+                        <div class="fw-semibold">{{ enquiry_listing(enquiry) }}</div>
+                        <div class="text-muted">
+                            From {{ enquiry.tourist.full_name }} &middot;
+                            {{ enquiry.created_at.strftime("%d %b %Y") }} &middot;
+                            status: {{ enquiry.status }}
+                        </div>
+                        <div class="text-muted">{{ enquiry.message[:120] }}{% if enquiry.message|length > 120 %}...{% endif %}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not accommodations and not transport_services and not tourism_services %}
+            <div class="gj-card p-4 text-center">
+                <p class="mb-1 fw-semibold">No listings yet</p>
+                <p class="small text-muted mb-0">
+                    {% if provider.approval_status == 'approved' %}
+                        Use the buttons above to add your first listing.
+                    {% else %}
+                        Listings appear here after your profile is approved.
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+
+        {% if accommodations %}
+            <h2 class="h6 mt-4 mb-2">Accommodation</h2>
+            <div class="gj-card table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>District</th>
+                            <th>Price (NPR / night)</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in accommodations %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.category.name }}</td>
+                                <td>{{ item.district.name }}</td>
+                                <td>
+                                    {% if item.price_min is not none %}
+                                        {{ "{:,.0f}".format(item.price_min) }}{% if item.price_max is not none %} &ndash; {{ "{:,.0f}".format(item.price_max) }}{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'text-bg-success' if item.status == 'approved' else ('text-bg-danger' if item.status == 'rejected' else ('text-bg-warning' if item.status == 'pending' else 'text-bg-secondary')) }}">
+                                        {{ item.status }}
+                                    </span>
+                                    {% if item.status == 'rejected' and item.admin_note %}
+                                        <div class="small text-danger mt-1">{{ item.admin_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="/provider/accommodations/{{ item.id }}/edit">Edit</a>
+                                    <form method="post" action="/provider/accommodations/{{ item.id }}/delete" class="d-inline"
+                                          onsubmit="return confirm('Delete this listing and its photos?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if transport_services %}
+            <h2 class="h6 mt-4 mb-2">Transportation</h2>
+            <div class="gj-card table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Price (NPR)</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in transport_services %}
+                            <tr>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.category.name }}</td>
+                                <td>{{ item.capacity if item.capacity else "-" }}</td>
+                                <td>
+                                    {% if item.price_min is not none %}
+                                        {{ "{:,.0f}".format(item.price_min) }}{% if item.price_max is not none %} &ndash; {{ "{:,.0f}".format(item.price_max) }}{% endif %}
+                                        {% if item.price_note %}<div class="small text-muted">{{ item.price_note }}</div>{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'text-bg-success' if item.status == 'approved' else ('text-bg-danger' if item.status == 'rejected' else ('text-bg-warning' if item.status == 'pending' else 'text-bg-secondary')) }}">
+                                        {{ item.status }}
+                                    </span>
+                                    {% if item.status == 'rejected' and item.admin_note %}
+                                        <div class="small text-danger mt-1">{{ item.admin_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="/provider/transport/{{ item.id }}/edit">Edit</a>
+                                    <form method="post" action="/provider/transport/{{ item.id }}/delete" class="d-inline"
+                                          onsubmit="return confirm('Delete this listing and its photos?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if tourism_services %}
+            <h2 class="h6 mt-4 mb-2">Tourism services</h2>
+            <div class="gj-card table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Service area</th>
+                            <th>Price (NPR)</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in tourism_services %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.category.name }}</td>
+                                <td>{{ item.service_area or "-" }}</td>
+                                <td>
+                                    {% if item.price is not none %}
+                                        {{ "{:,.0f}".format(item.price) }}
+                                        {% if item.price_unit %}<div class="small text-muted">{{ item.price_unit }}</div>{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Not set</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'text-bg-success' if item.status == 'approved' else ('text-bg-danger' if item.status == 'rejected' else ('text-bg-warning' if item.status == 'pending' else 'text-bg-secondary')) }}">
+                                        {{ item.status }}
+                                    </span>
+                                    {% if item.status == 'rejected' and item.admin_note %}
+                                        <div class="small text-danger mt-1">{{ item.admin_note }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="/provider/tourism/{{ item.id }}/edit">Edit</a>
+                                    <form method="post" action="/provider/tourism/{{ item.id }}/delete" class="d-inline"
+                                          onsubmit="return confirm('Delete this listing and its photos?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
